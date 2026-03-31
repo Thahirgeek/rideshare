@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String
+  rides     Ride[]   @relation("CaptainRides")
+  bookings  Booking[]
+  createdAt DateTime @default(now())
+}
+
+model Ride {
+  id              String    @id @default(cuid())
+  captain         User      @relation("CaptainRides", fields: [captainId], references: [id])
+  captainId       String
+  source          String
+  destination     String
+  stops           String[]
+  departureTime   DateTime
+  availableSeats  Int
+  pricePerSeat    Float
+  status          String    @default("active")
+  bookings        Booking[]
+  createdAt       DateTime  @default(now())
+}
+
+model Booking {
+  id          String   @id @default(cuid())
+  ride        Ride     @relation(fields: [rideId], references: [id])
+  rideId      String
+  rider       User     @relation(fields: [riderId], references: [id])
+  riderId     String
+  pickupPoint String
+  dropPoint   String
+  status      String   @default("pending")
+  createdAt   DateTime @default(now())
+}
